@@ -32,6 +32,7 @@ jobs:
         run: |
           curl -fsS http://localhost:8001/health/
           curl -fsS http://localhost:8001/book/ | grep -q "Glow Hair"
-          docker compose exec -T web python manage.py check --deploy --fail-level ERROR
+          # Production needs a real mail server; CI has none, so give the check one to look at.
+          docker compose exec -T -e EMAIL_HOST=smtp.example.com web python manage.py check --deploy --fail-level ERROR
       - if: failure()
         run: docker compose logs
