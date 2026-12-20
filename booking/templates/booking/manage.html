@@ -1,0 +1,35 @@
+{% extends "booking/base.html" %}
+{% block title %}Your appointment{% endblock %}
+{% block content %}
+<div class="card">
+  {% if is_new %}
+    <div class="big-check">✓</div>
+    <h1>You're booked!</h1>
+    <p class="muted">We've sent a confirmation to {{ appointment.customer_phone }}{% if appointment.customer_email %} and {{ appointment.customer_email }}{% endif %}. Save this page to cancel later.</p>
+  {% else %}
+    <h1>Your appointment</h1>
+  {% endif %}
+
+  <dl class="summary">
+    <dt>Service</dt><dd>{{ appointment.service.name }} · {{ appointment.service.duration_minutes }} min</dd>
+    <dt>When</dt><dd>{{ appointment.start|date:"l j F Y" }} at {{ appointment.start|time:"g:i A" }}</dd>
+    <dt>With</dt><dd>{{ appointment.staff.name }}</dd>
+    <dt>Price</dt><dd>Rs {{ appointment.price|floatformat:"0g" }}, pay at {{ business.name }}</dd>
+    <dt>Name</dt><dd>{{ appointment.customer_name }}</dd>
+    <dt>Status</dt><dd><span class="pill {{ appointment.status }}">{{ appointment.get_status_display }}</span></dd>
+  </dl>
+  {% if business.address %}<p class="muted">{{ business.address }}</p>{% endif %}
+
+  {% if can_cancel %}
+    <form method="post" action="{% url 'cancel' appointment.token %}" onsubmit="return confirm('Cancel this appointment?')">
+      {% csrf_token %}
+      <button class="btn danger" type="submit">Cancel appointment</button>
+      <a class="btn ghost" href="{% url 'book' %}">Book another</a>
+    </form>
+  {% elif appointment.is_upcoming %}
+    <p class="muted">It's too close to your appointment to cancel online. Please call {{ business.phone|default:"us" }}.</p>
+  {% else %}
+    <a class="btn" href="{% url 'book' %}">Book again</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "booking/base.html" %}
+{% block title %}Staff login{% endblock %}
+{% block content %}
+<div class="card" style="margin:30px auto">
+  <h1>Staff login</h1>
+  <p class="muted">For the team. Customers don't need an account: <a href="{% url 'book' %}">book here</a>.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert error">Wrong username or password.</div>{% endif %}
+    <p><label for="id_username">Username</label><input type="text" name="username" id="id_username" autofocus required></p>
+    <p><label for="id_password">Password</label><input type="password" name="password" id="id_password" required></p>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn" type="submit">Log in</button>
+  </form>
+</div>
+{% endblock %}

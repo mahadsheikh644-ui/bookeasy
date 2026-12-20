@@ -1,0 +1,88 @@
+{% extends "booking/base.html" %}
+{% block content %}
+<div id="booker" hx-boost="true" hx-target="#booker" hx-select="#booker" hx-swap="outerHTML show:none">
+  <h1>Book an appointment</h1>
+  <p class="muted">{% if business.address %}{{ business.address }} · {% endif %}Takes about a minute. No account needed.</p>
+
+  <section class="step" id="step-service">
+    <h2><span class="num">1</span> Choose a service</h2>
+    <div class="grid">
+      {% for s in services %}
+        <a class="choice{% if s == service %} on{% endif %}" href="{% querystring service=s.pk staff=None date=None start=None %}">
+          <span class="price">Rs {{ s.price|floatformat:"0g" }}</span>
+          <b>{{ s.name }}</b>
+          <span class="meta">{{ s.duration_minutes }} min{% if s.description %} · {{ s.description }}{% endif %}</span>
+        </a>
+      {% empty %}
+        <p class="muted">No services yet. Add some in the admin.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if service %}
+  <section class="step" id="step-staff">
+    <h2><span class="num">2</span> Who would you like?</h2>
+    <div class="grid">
+      <a class="choice{% if staff_param == 'any' %} on{% endif %}" href="{% querystring staff='any' date=None start=None %}">
+        <b>Anyone available</b><span class="meta">Most times to choose from</span>
+      </a>
+      {% for p in staff_options %}
+        <a class="choice{% if p == staff %} on{% endif %}" href="{% querystring staff=p.pk date=None start=None %}">
+          <b>{{ p.name }}</b><span class="meta">{{ p.title|default:"&nbsp;" }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if dates %}
+  <section class="step" id="step-time">
+    <h2><span class="num">3</span> Pick a time</h2>
+    <div class="dates">
+      {% for d, is_open in dates %}
+        <a class="date{% if d == day %} on{% endif %}{% if not is_open %} closed{% endif %}" href="{% querystring date=d|date:'Y-m-d' start=None %}">
+          <small>{{ d|date:"D" }}</small><b>{{ d|date:"j" }}</b><small>{{ d|date:"M" }}</small>
+        </a>
+      {% endfor %}
+    </div>
+    {% if slot_error %}<div class="alert error">{{ slot_error }}</div>{% endif %}
+    {% if slots %}
+      <div class="slots">
+        {% for slot in slots %}
+          {% with iso=slot.start|date:"c" %}
+          <a class="slot{% if slot.start == start %} on{% endif %}" href="{% querystring start=iso %}">{{ slot.start|time:"g:i A" }}</a>
+          {% endwith %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">No free times on {{ day|date:"l j F" }}. Try another day.</div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if form %}
+  <section class="step" id="step-details">
+    <h2><span class="num">4</span> Your details</h2>
+    <dl class="summary">
+      <dt>Service</dt><dd>{{ service.name }} · {{ service.duration_minutes }} min · Rs {{ service.price|floatformat:"0g" }}</dd>
+      <dt>When</dt><dd>{{ start|date:"l j F" }} at {{ start|time:"g:i A" }}</dd>
+      <dt>With</dt><dd>{% if staff %}{{ staff.name }}{% else %}Anyone available{% endif %}</dd>
+    </dl>
+    <form method="post" action="{{ request.get_full_path }}">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn" type="submit">Confirm booking</button>
+      <p class="muted" style="margin-top:10px;font-size:13px">You can cancel online up to {{ business.cancel_cutoff_hours }} hours before.</p>
+    </form>
+  </section>
+  {% endif %}
+</div>
+<script>
+  // After each step, scroll the newest step into view.
+  document.addEventListener("htmx:afterSettle", function () {
+    var steps = document.querySelectorAll("#booker .step");
+    var last = steps[steps.length - 1];
+    if (last && last.getBoundingClientRect().top > window.innerHeight * 0.6) last.scrollIntoView({ behavior: "smooth" });
+  });
+</script>
+{% endblock %}

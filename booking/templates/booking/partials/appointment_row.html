@@ -1,0 +1,31 @@
+<tr class="{{ a.status }}" id="appt-{{ a.pk }}">
+  <td><b>{{ a.start|time:"g:i A" }}</b><br><span class="muted">{{ a.end|time:"g:i A" }}</span></td>
+  <td>{{ a.customer_name }}<br><a class="muted" href="tel:{{ a.customer_phone }}">{{ a.customer_phone }}</a>{% if a.notes %}<br><small class="muted">“{{ a.notes }}”</small>{% endif %}</td>
+  <td>{{ a.service.name }}<br><span class="muted">Rs {{ a.price|floatformat:"0g" }}</span></td>
+  <td class="hide-sm">{{ a.staff.name }}</td>
+  <td><span class="pill {{ a.status }}">{{ a.get_status_display }}</span></td>
+  <td class="actions">
+    {% if a.status != statuses.CANCELLED %}
+      {% url 'set_status' a.pk as status_url %}
+      {% if a.status != statuses.COMPLETED %}
+        <form method="post" action="{{ status_url }}" hx-post="{{ status_url }}" hx-target="#appt-{{ a.pk }}" hx-swap="outerHTML">
+          {% csrf_token %}<input type="hidden" name="status" value="completed"><button class="btn small ghost" title="Customer came">✓ Done</button>
+        </form>
+      {% endif %}
+      {% if a.status != statuses.NO_SHOW %}
+        <form method="post" action="{{ status_url }}" hx-post="{{ status_url }}" hx-target="#appt-{{ a.pk }}" hx-swap="outerHTML">
+          {% csrf_token %}<input type="hidden" name="status" value="no_show"><button class="btn small ghost" title="Customer didn't come">No-show</button>
+        </form>
+      {% endif %}
+      {% if a.status == statuses.BOOKED %}
+        <form method="post" action="{{ status_url }}" hx-post="{{ status_url }}" hx-target="#appt-{{ a.pk }}" hx-swap="outerHTML" hx-confirm="Cancel this appointment? The customer gets a message.">
+          {% csrf_token %}<input type="hidden" name="status" value="cancelled"><button class="btn small danger">Cancel</button>
+        </form>
+      {% else %}
+        <form method="post" action="{{ status_url }}" hx-post="{{ status_url }}" hx-target="#appt-{{ a.pk }}" hx-swap="outerHTML">
+          {% csrf_token %}<input type="hidden" name="status" value="booked"><button class="btn small ghost" title="Undo">Undo</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </td>
+</tr>

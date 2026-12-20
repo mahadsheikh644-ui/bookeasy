@@ -1,0 +1,40 @@
+{% extends "booking/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1 style="flex:1">{% if day == today %}Today{% else %}{{ day|date:"l" }}{% endif %}, {{ day|date:"j F Y" }}</h1>
+  <a class="btn small ghost" href="{% querystring date=prev_day|date:'Y-m-d' %}">← Previous</a>
+  {% if day != today %}<a class="btn small ghost" href="{% querystring date=None %}">Today</a>{% endif %}
+  <a class="btn small ghost" href="{% querystring date=next_day|date:'Y-m-d' %}">Next →</a>
+</div>
+
+<div class="stats">
+  <div class="stat"><b>{{ stats.bookings }}</b><span>appointments this day</span></div>
+  <div class="stat"><b>Rs {{ stats.revenue|floatformat:"0g" }}</b><span>expected takings this day</span></div>
+  <div class="stat"><b>{{ stats.next_7_days }}</b><span>booked in the next 7 days</span></div>
+  <div class="stat"><b>{{ stats.no_show_rate }}%</b><span>no-shows this month</span></div>
+</div>
+
+<div class="toolbar" style="margin-bottom:12px">
+  <form method="get">
+    <input type="date" name="date" value="{{ day|date:'Y-m-d' }}" onchange="this.form.submit()">
+    <select name="staff" onchange="this.form.submit()">
+      <option value="">All staff</option>
+      {% for p in staff_list %}<option value="{{ p.pk }}"{% if staff_id == p.pk|stringformat:"d" %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+    </select>
+  </form>
+  <span style="flex:1"></span>
+  <a class="btn small" href="{% url 'book' %}">+ New booking</a>
+</div>
+
+<table>
+  <thead><tr><th>Time</th><th>Customer</th><th>Service</th><th class="hide-sm">Staff</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for a in appointments %}
+      {% include "booking/partials/appointment_row.html" %}
+    {% empty %}
+      <tr><td colspan="6" class="muted" style="text-align:center;padding:30px">No appointments on this day.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
