@@ -1,0 +1,45 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8001:8000"
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      DEBUG: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Sends reminder SMS/emails: checks every 5 minutes.
+  worker:
+    build: .
+    command: python manage.py send_reminders --loop 300
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      DEBUG: "false"
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:  # healthy while the reminder loop has run in the last 15 minutes
+      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(time.time() - os.path.getmtime('/tmp/reminder-worker-heartbeat') > 900)"]
+      interval: 30s
+      start_period: 20s
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  pgdata:
