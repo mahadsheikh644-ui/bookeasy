@@ -2,8 +2,8 @@
 
 **Online booking for salons, clinics and other appointment businesses.**
 Customers pick a service, a person and a time, and get an SMS and email confirmation plus a
-reminder before the visit. The team sees the day's bookings on a dashboard. No more "is 4 pm free?"
-phone calls and WhatsApp back-and-forth.
+reminder before the visit. The team sees the day's bookings on a dashboard, so there are fewer
+"is 4 pm free?" calls and messages.
 
 ![Choosing a time](docs/booking.jpg)
 
@@ -117,8 +117,7 @@ GitHub Actions runs them, then starts the full Docker stack and runs Django's pr
 - Payments are taken at the shop; online deposits (e.g. JazzCash, Stripe) would cut no-shows further.
 - Possible additions: rescheduling from the customer's link, WhatsApp messages, Google Calendar sync for staff.
 
-## What I can build for you
+## Want this for your business?
 
-**Your own online booking page.** Customers book 24/7 from Instagram, Google Maps or WhatsApp
-links, get automatic reminders (fewer no-shows), and you see the whole day at a glance. I set it up
-with your services, prices, team and hours, in your brand colors, on your own web address.
+I can set it up with your own services, prices, staff and opening hours. Customers book from a link you
+can share on Instagram or WhatsApp, and the reminders go out on their own.
