@@ -1,5 +1,7 @@
 # BookEasy
 
+[![Tests](https://github.com/mahadsheikh644-ui/bookeasy/actions/workflows/ci.yml/badge.svg)](https://github.com/mahadsheikh644-ui/bookeasy/actions/workflows/ci.yml)
+
 **Online booking for salons, clinics and other appointment businesses.**
 Customers pick a service, a person and a time, and get an SMS and email confirmation plus a
 reminder before the visit. The team sees the day's bookings on a dashboard, so there are fewer
